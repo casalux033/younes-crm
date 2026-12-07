@@ -79,8 +79,8 @@ document.getElementById('loginForm').addEventListener('submit',function(e){
  }
 },true);
 </script>
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.2';
+<script type="module" onerror="const b=document.getElementById('loginMsg');b.textContent='Impossible de charger le module CRM. Vérifiez le réseau ou le bloqueur de contenu.';b.classList.remove('hidden');b.classList.add('error');">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://axmtmljpdwmpsclxzldt.supabase.co';
 const SUPABASE_KEY='sb_publishable_rRuLAXqxjOvrbLrkqws74A_2RtFBvBR';
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
