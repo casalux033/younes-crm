@@ -49,8 +49,6 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
    <button data-page="deals"><span class="ico">◇</span><span data-i18n="deals">Opportunités</span></button>
    <button data-page="tasks"><span class="ico">✓</span><span data-i18n="tasks">Tâches</span></button>
    <button data-page="notes"><span class="ico">▧</span><span data-i18n="notes">Notes</span></button>
-   <button data-page="orders"><span class="ico">🧾</span><span data-i18n="orders">Commandes HERMANO</span></button>
-   <button data-page="barber"><span class="ico">✂</span><span data-i18n="barber">MS HOUSE BARBER</span></button>
   </nav>
   <div class="sidebar-bottom"><div class="small muted" data-i18n="connectedAs">Connecté en tant que</div><strong id="sideUser">Admin</strong></div>
  </aside>
@@ -86,8 +84,8 @@ const SUPABASE_KEY='sb_publishable_rRuLAXqxjOvrbLrkqws74A_2RtFBvBR';
 const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
 let lang='fr', profile=null, currentPage='dashboard', cache={};
 const T={
- fr:{welcome:'Bienvenue',loginSub:'Connectez-vous à votre espace de travail',username:"Nom d’utilisateur",password:'Mot de passe',signIn:'Se connecter',workspace:'Espace de travail',dashboard:'Dashboard',contacts:'Contacts',companies:'Entreprises',societies:'Gestion des sociétés',deals:'Opportunités',tasks:'Tâches',notes:'Notes',barber:'MS HOUSE BARBER',orders:'Commandes HERMANO',connectedAs:'Connecté en tant que',logout:'Déconnexion',overview:'Vue d’ensemble',overviewSub:'Voici un aperçu de votre activité.',totalContacts:'Contacts',totalCompanies:'Entreprises',openDeals:'Opportunités ouvertes',pendingTasks:'Tâches à faire',recentContacts:'Contacts récents',recentTasks:'Tâches à venir',add:'Ajouter',search:'Rechercher...',name:'Nom',email:'E-mail',phone:'Téléphone',company:'Entreprise',status:'Statut',title:'Titre',amount:'Montant',stage:'Étape',priority:'Priorité',due:'Échéance',actions:'Actions',noData:'Aucune donnée pour le moment.',save:'Enregistrer',cancel:'Annuler',edit:'Modifier',delete:'Supprimer',confirmDelete:'Supprimer cet élément ?',firstName:'Prénom',lastName:'Nom',jobTitle:'Poste',industry:'Secteur',website:'Site web',address:'Adresse',city:'Ville',country:'Pays',description:'Description',source:'Source',expectedClose:'Date de clôture prévue',todo:'À faire',inProgress:'En cours',done:'Terminée',new:'Nouveau',qualified:'Qualifiée',proposal:'Proposition',negotiation:'Négociation',won:'Gagnée',lost:'Perdue',low:'Basse',normal:'Normale',high:'Haute',urgent:'Urgente',body:'Contenu',selectContact:'Contact lié',selectCompany:'Entreprise liée',selectDeal:'Opportunité liée',loginError:'Identifiants incorrects ou compte inactif.',profileMissing:'Profil CRM introuvable. Contactez votre administrateur.',changeRequired:'Vous devez changer votre mot de passe avant de continuer.',newPassword:'Nouveau mot de passe',repeatPassword:'Confirmer le mot de passe',changePassword:'Changer le mot de passe',passwordMismatch:'Les mots de passe ne correspondent pas.',passwordChanged:'Mot de passe modifié.',loading:'Chargement...',failed:'Une erreur est survenue.',admin:'Administrateur',lead:'Lead',prospect:'Prospect',customer:'Client',inactive:'Inactif',noTitle:'Sans titre'},
- ar:{welcome:'مرحبا بك',loginSub:'سجّل الدخول إلى مساحة العمل ديالك',username:'اسم المستخدم',password:'كلمة المرور',signIn:'تسجيل الدخول',workspace:'مساحة العمل',dashboard:'الرئيسية',contacts:'جهات الاتصال',companies:'الشركات',societies:'تدبير الشركات',deals:'الصفقات',tasks:'المهام',notes:'الملاحظات',barber:'MS HOUSE BARBER',orders:'Commandes HERMANO',connectedAs:'متصل باسم',logout:'تسجيل الخروج',overview:'نظرة عامة',overviewSub:'ها ملخص النشاط ديالك.',totalContacts:'جهات الاتصال',totalCompanies:'الشركات',openDeals:'الصفقات المفتوحة',pendingTasks:'المهام المتبقية',recentContacts:'آخر جهات الاتصال',recentTasks:'المهام القادمة',add:'إضافة',search:'بحث...',name:'الاسم',email:'البريد الإلكتروني',phone:'الهاتف',company:'الشركة',status:'الحالة',title:'العنوان',amount:'المبلغ',stage:'المرحلة',priority:'الأولوية',due:'تاريخ الاستحقاق',actions:'الإجراءات',noData:'لا توجد بيانات حالياً.',save:'حفظ',cancel:'إلغاء',edit:'تعديل',delete:'حذف',confirmDelete:'واش متأكد بغيتي تحذف هاد العنصر؟',firstName:'الاسم الشخصي',lastName:'النسب',jobTitle:'الوظيفة',industry:'المجال',website:'الموقع الإلكتروني',address:'العنوان',city:'المدينة',country:'البلد',description:'الوصف',source:'المصدر',expectedClose:'تاريخ الإغلاق المتوقع',todo:'للقيام بها',inProgress:'قيد الإنجاز',done:'مكتملة',new:'جديدة',qualified:'مؤهلة',proposal:'عرض',negotiation:'تفاوض',won:'رابحة',lost:'خاسرة',low:'منخفضة',normal:'عادية',high:'مرتفعة',urgent:'مستعجلة',body:'المحتوى',selectContact:'جهة الاتصال',selectCompany:'الشركة المرتبطة',selectDeal:'الصفقة المرتبطة',loginError:'معلومات الدخول غير صحيحة أو الحساب غير نشط.',profileMissing:'ملف CRM غير موجود. تواصل مع المسؤول.',changeRequired:'خاصك تبدل كلمة المرور قبل المتابعة.',newPassword:'كلمة المرور الجديدة',repeatPassword:'تأكيد كلمة المرور',changePassword:'تغيير كلمة المرور',passwordMismatch:'كلمتا المرور غير متطابقتين.',passwordChanged:'تم تغيير كلمة المرور.',loading:'جاري التحميل...',failed:'وقع خطأ.',admin:'مسؤول',lead:'مهتم',prospect:'عميل محتمل',customer:'زبون',inactive:'غير نشط',noTitle:'بدون عنوان'}
+ fr:{welcome:'Bienvenue',loginSub:'Connectez-vous à votre espace de travail',username:"Nom d’utilisateur",password:'Mot de passe',signIn:'Se connecter',workspace:'Espace de travail',dashboard:'Dashboard',contacts:'Contacts',companies:'Entreprises',societies:'Gestion des sociétés',deals:'Opportunités',tasks:'Tâches',notes:'Notes',connectedAs:'Connecté en tant que',logout:'Déconnexion',overview:'Vue d’ensemble',overviewSub:'Voici un aperçu de votre activité.',totalContacts:'Contacts',totalCompanies:'Entreprises',openDeals:'Opportunités ouvertes',pendingTasks:'Tâches à faire',recentContacts:'Contacts récents',recentTasks:'Tâches à venir',add:'Ajouter',search:'Rechercher...',name:'Nom',email:'E-mail',phone:'Téléphone',company:'Entreprise',status:'Statut',title:'Titre',amount:'Montant',stage:'Étape',priority:'Priorité',due:'Échéance',actions:'Actions',noData:'Aucune donnée pour le moment.',save:'Enregistrer',cancel:'Annuler',edit:'Modifier',delete:'Supprimer',confirmDelete:'Supprimer cet élément ?',firstName:'Prénom',lastName:'Nom',jobTitle:'Poste',industry:'Secteur',website:'Site web',address:'Adresse',city:'Ville',country:'Pays',description:'Description',source:'Source',expectedClose:'Date de clôture prévue',todo:'À faire',inProgress:'En cours',done:'Terminée',new:'Nouveau',qualified:'Qualifiée',proposal:'Proposition',negotiation:'Négociation',won:'Gagnée',lost:'Perdue',low:'Basse',normal:'Normale',high:'Haute',urgent:'Urgente',body:'Contenu',selectContact:'Contact lié',selectCompany:'Entreprise liée',selectDeal:'Opportunité liée',loginError:'Identifiants incorrects ou compte inactif.',profileMissing:'Profil CRM introuvable. Contactez votre administrateur.',changeRequired:'Vous devez changer votre mot de passe avant de continuer.',newPassword:'Nouveau mot de passe',repeatPassword:'Confirmer le mot de passe',changePassword:'Changer le mot de passe',passwordMismatch:'Les mots de passe ne correspondent pas.',passwordChanged:'Mot de passe modifié.',loading:'Chargement...',failed:'Une erreur est survenue.',admin:'Administrateur',lead:'Lead',prospect:'Prospect',customer:'Client',inactive:'Inactif',noTitle:'Sans titre'},
+ ar:{welcome:'مرحبا بك',loginSub:'سجّل الدخول إلى مساحة العمل ديالك',username:'اسم المستخدم',password:'كلمة المرور',signIn:'تسجيل الدخول',workspace:'مساحة العمل',dashboard:'الرئيسية',contacts:'جهات الاتصال',companies:'الشركات',societies:'تدبير الشركات',deals:'الصفقات',tasks:'المهام',notes:'الملاحظات',connectedAs:'متصل باسم',logout:'تسجيل الخروج',overview:'نظرة عامة',overviewSub:'ها ملخص النشاط ديالك.',totalContacts:'جهات الاتصال',totalCompanies:'الشركات',openDeals:'الصفقات المفتوحة',pendingTasks:'المهام المتبقية',recentContacts:'آخر جهات الاتصال',recentTasks:'المهام القادمة',add:'إضافة',search:'بحث...',name:'الاسم',email:'البريد الإلكتروني',phone:'الهاتف',company:'الشركة',status:'الحالة',title:'العنوان',amount:'المبلغ',stage:'المرحلة',priority:'الأولوية',due:'تاريخ الاستحقاق',actions:'الإجراءات',noData:'لا توجد بيانات حالياً.',save:'حفظ',cancel:'إلغاء',edit:'تعديل',delete:'حذف',confirmDelete:'واش متأكد بغيتي تحذف هاد العنصر؟',firstName:'الاسم الشخصي',lastName:'النسب',jobTitle:'الوظيفة',industry:'المجال',website:'الموقع الإلكتروني',address:'العنوان',city:'المدينة',country:'البلد',description:'الوصف',source:'المصدر',expectedClose:'تاريخ الإغلاق المتوقع',todo:'للقيام بها',inProgress:'قيد الإنجاز',done:'مكتملة',new:'جديدة',qualified:'مؤهلة',proposal:'عرض',negotiation:'تفاوض',won:'رابحة',lost:'خاسرة',low:'منخفضة',normal:'عادية',high:'مرتفعة',urgent:'مستعجلة',body:'المحتوى',selectContact:'جهة الاتصال',selectCompany:'الشركة المرتبطة',selectDeal:'الصفقة المرتبطة',loginError:'معلومات الدخول غير صحيحة أو الحساب غير نشط.',profileMissing:'ملف CRM غير موجود. تواصل مع المسؤول.',changeRequired:'خاصك تبدل كلمة المرور قبل المتابعة.',newPassword:'كلمة المرور الجديدة',repeatPassword:'تأكيد كلمة المرور',changePassword:'تغيير كلمة المرور',passwordMismatch:'كلمتا المرور غير متطابقتين.',passwordChanged:'تم تغيير كلمة المرور.',loading:'جاري التحميل...',failed:'وقع خطأ.',admin:'مسؤول',lead:'مهتم',prospect:'عميل محتمل',customer:'زبون',inactive:'غير نشط',noTitle:'بدون عنوان'}
 };
 const tr=k=>T[lang][k]||k;
 const ADMIN_EMAIL='tajiyounes69@gmail.com';
@@ -180,8 +178,8 @@ async function renderPage(){
  await renderSocietiesPage();
  return;
 }
- if(currentPage==='barber'){await renderBarberPage();return}
- if(currentPage==='orders'){await renderOrdersPage();return}
+ 
+ 
  if(currentPage==='dashboard'){c.innerHTML=`<div class="page-head"><div><h1>${tr('overview')}</h1><div class="muted">${tr('overviewSub')}</div></div></div><div class="stats" id="stats"><div class="stat">…</div></div><div class="grid2"><div class="panel"><h3>${tr('recentContacts')}</h3><div id="recentContacts" class="muted">${tr('loading')}</div></div><div class="panel"><h3>${tr('recentTasks')}</h3><div id="recentTasks" class="muted">${tr('loading')}</div></div></div>`;
  try{const [a,b,d,t]=await Promise.all(['crm_contacts','crm_companies','crm_deals','crm_tasks'].map(x=>sb.from(x).select('*',{count:'exact',head:true})));const counts=[a.count||0,b.count||0,d.count||0,t.count||0];document.getElementById('stats').innerHTML=[['totalContacts',counts[0]],['totalCompanies',counts[1]],['openDeals',counts[2]],['pendingTasks',counts[3]]].map(([k,v])=>`<div class="stat"><div class="label">${tr(k)}</div><div class="value">${v}</div></div>`).join('');
  const [cs,ts]=await Promise.all([sb.from('crm_contacts').select('first_name,last_name,email').order('created_at',{ascending:false}).limit(5),sb.from('crm_tasks').select('title,status,due_at').order('due_at',{ascending:true}).limit(5)]);
@@ -193,111 +191,6 @@ async function renderPage(){
  try{const rows=await getRows(currentPage);drawTable(currentPage,rows);document.getElementById('search').oninput=e=>drawTable(currentPage,rows.filter(r=>JSON.stringify(r).toLowerCase().includes(e.target.value.toLowerCase())))}catch(e){document.getElementById('tableArea').innerHTML=`<div class="notice error">${esc(e.message)}</div>`}
 }
 
-
-async function renderOrdersPage(){
- const c=document.getElementById('content');document.getElementById('topTitle').textContent='Commandes HERMANO';
- c.innerHTML=`<div class="page-head"><div><h1>Commandes HERMANO</h1><div class="muted">Commandes reçues depuis le site HERMANO</div></div><button class="btn" id="syncOrders">↻ Synchroniser</button></div><div class="panel"><div id="ordersMsg" class="notice hidden"></div><div id="ordersArea">Chargement…</div></div>`;
- document.getElementById('syncOrders').onclick=async()=>{
-  const b=document.getElementById('syncOrders');b.disabled=true;b.textContent='Synchronisation…';
-  const {data,error}=await sb.functions.invoke('crm-hermano-sync',{body:{action:'sync'}});
-  b.disabled=false;b.textContent='↻ Synchroniser';
-  if(error){msg(document.getElementById('ordersMsg'),'Erreur de synchronisation : '+error.message,true);return}
-  msg(document.getElementById('ordersMsg'),`Synchronisation terminée. ${data?.synced_count??data?.count??'Les données'} mises à jour.`);
-  await loadOrders();
- };
- await loadOrders();
-}
-async function loadOrders(){
- const area=document.getElementById('ordersArea');if(!area)return;area.textContent='Chargement…';
- const {data,error}=await sb.from('crm_external_orders').select('*').eq('source','hermano').order('created_at_source',{ascending:false}).limit(500);
- if(error){area.innerHTML=`<div class="notice error">${esc(error.message)}</div>`;return}
- if(!data?.length){area.innerHTML='<div class="empty">Aucune commande importée. Cliquez sur Synchroniser pour récupérer les commandes HERMANO.</div>';return}
- area.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Date</th><th>Client</th><th>Téléphone</th><th>Type</th><th>Total</th><th>Articles</th><th>Statut</th></tr></thead><tbody>${data.map(o=>`<tr><td>${o.created_at_source?new Date(o.created_at_source).toLocaleString():'—'}</td><td><b>${esc(o.customer_name||'—')}</b><div class="small muted">${esc(o.delivery_address||o.delivery_zone||'')}</div></td><td>${esc(o.customer_phone||'—')}</td><td>${esc(o.order_type||'—')}</td><td>${Number(o.total||0).toFixed(2)} DH</td><td>${Array.isArray(o.items)?o.items.map(i=>`${esc(i.product_name||i.name||'Article')} × ${esc(i.quantity||1)}`).join('<br>'):'—'}</td><td><select data-order-status="${o.external_order_id}">${['pending','confirmed','preparing','out_for_delivery','delivered','cancelled'].map(v=>`<option value="${v}" ${o.status===v?'selected':''}>${v}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
- area.querySelectorAll('[data-order-status]').forEach(el=>el.onchange=async()=>{
-  const {error}=await sb.functions.invoke('crm-hermano-sync',{body:{action:'update_status',external_order_id:el.dataset.orderStatus,status:el.value}});
-  if(error){alert('La mise à jour a échoué : '+error.message);await loadOrders();return}
-  msg(document.getElementById('ordersMsg'),'Statut de commande mis à jour.');
- });
-}
-
-let barberTab='appointments', barberTenantId=null, barberCache={barbers:[],services:[],appointments:[]};
-async function getBarberTenant(){
- if(barberTenantId)return barberTenantId;
- const {data,error}=await sb.from('crm_tenants').select('id').eq('slug','ms-house-barber').single();
- if(error)throw error;barberTenantId=data.id;return barberTenantId;
-}
-async function renderBarberPage(){
- const c=document.getElementById('content');
- document.getElementById('topTitle').textContent='MS HOUSE BARBER';
- c.innerHTML=`<div class="page-head"><div><h1>MS HOUSE BARBER</h1><div class="muted">Gestion du salon · Barbiers · Services · Rendez-vous</div></div><a class="btn secondary" href="./booking.html" target="_blank" rel="noopener">Page de réservation ↗</a></div>
- <div class="stats" id="barberStats"><div class="stat">Chargement…</div></div>
- <div class="panel"><div class="toolbar" style="flex-wrap:wrap">
- <button class="btn ${barberTab==='appointments'?'':'secondary'}" data-btab="appointments">Rendez-vous</button>
- <button class="btn ${barberTab==='barbers'?'':'secondary'}" data-btab="barbers">Barbiers</button>
- <button class="btn ${barberTab==='services'?'':'secondary'}" data-btab="services">Services & tarifs</button>
- <button class="btn" id="barberAdd">＋ Ajouter</button>
- </div><div id="barberArea">Chargement…</div></div>`;
- c.querySelectorAll('[data-btab]').forEach(b=>b.onclick=()=>{barberTab=b.dataset.btab;renderBarberPage()});
- document.getElementById('barberAdd').onclick=()=>openBarberForm();
- try{
-  const tenant=await getBarberTenant();
-  const [bs,ss,as]=await Promise.all([
-   sb.from('crm_barbers').select('*').eq('tenant_id',tenant).order('created_at',{ascending:false}),
-   sb.from('crm_barber_services').select('*').eq('tenant_id',tenant).order('created_at',{ascending:false}),
-   sb.from('crm_barber_appointments').select('*').eq('tenant_id',tenant).order('starts_at',{ascending:false}).limit(200)
-  ]);
-  for(const r of [bs,ss,as])if(r.error)throw r.error;
-  barberCache={barbers:bs.data||[],services:ss.data||[],appointments:as.data||[]};
-  const today=new Date();today.setHours(0,0,0,0);const next=new Date(today);next.setDate(next.getDate()+1);
-  const todayAp=barberCache.appointments.filter(x=>new Date(x.starts_at)>=today&&new Date(x.starts_at)<next);
-  const income=barberCache.appointments.filter(x=>x.payment_status==='paid').reduce((n,x)=>n+Number(x.price||0),0);
-  document.getElementById('barberStats').innerHTML=[
-   ['Rendez-vous aujourd’hui',todayAp.length],['Barbiers actifs',barberCache.barbers.filter(x=>x.is_active).length],
-   ['Services actifs',barberCache.services.filter(x=>x.is_active).length],['Encaissements enregistrés',income.toFixed(2)+' DH']
-  ].map(([a,b])=>`<div class="stat"><div class="label">${a}</div><div class="value">${b}</div></div>`).join('');
-  drawBarberTab();
- }catch(e){document.getElementById('barberArea').innerHTML=`<div class="notice error">${esc(e.message)}</div>`}
-}
-function drawBarberTab(){
- const area=document.getElementById('barberArea');if(!area)return;
- if(barberTab==='barbers'){
-  area.innerHTML=barberCache.barbers.length?`<div class="table-wrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Spécialité</th><th>Statut</th></tr></thead><tbody>${barberCache.barbers.map(b=>`<tr><td><b>${esc(b.full_name)}</b></td><td>${esc(b.phone||'—')}</td><td>${esc(b.specialty||'—')}</td><td>${b.is_active?'Actif':'Inactif'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aucun barbier. Ajoutez votre équipe.</div>';
- }else if(barberTab==='services'){
-  area.innerHTML=barberCache.services.length?`<div class="table-wrap"><table><thead><tr><th>Service</th><th>Durée</th><th>Prix</th><th>Part barbier fixe</th><th>Part salon</th><th>Statut</th></tr></thead><tbody>${barberCache.services.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${s.duration_minutes} min</td><td>${Number(s.price).toFixed(2)} DH</td><td>${Number(s.barber_fixed_fee).toFixed(2)} DH</td><td>${(Number(s.price)-Number(s.barber_fixed_fee)).toFixed(2)} DH</td><td>${s.is_active?'Actif':'Inactif'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aucun service. Ajoutez vos prestations et tarifs.</div>';
- }else{
-  const barberMap=Object.fromEntries(barberCache.barbers.map(x=>[x.id,x.full_name])),serviceMap=Object.fromEntries(barberCache.services.map(x=>[x.id,x.name]));
-   const appointmentRows=barberCache.appointments.map(a=>{const note=String(a.notes||'');const cut=note.indexOf(String.fromCharCode(10));const legacyName=note.startsWith('Services: ')?note.slice(10,cut<0?undefined:cut):'';const serviceLabel=a.service_ids?.length?a.service_ids.map(id=>serviceMap[id]||'').filter(Boolean).join(' + '):(legacyName||serviceMap[a.service_id]||'—');return '<tr><td>'+new Date(a.starts_at).toLocaleString()+'</td><td><b>'+esc(a.client_name)+'</b></td><td>'+esc(a.client_phone)+'</td><td>'+esc(serviceLabel)+'</td><td>'+esc(barberMap[a.barber_id]||'—')+'</td><td>'+Number(a.price).toFixed(2)+' DH</td><td>'+Number(a.barber_fixed_fee).toFixed(2)+' DH</td><td><select data-astatus="'+a.id+'">'+['pending','confirmed','in_progress','completed','cancelled','no_show'].map(v=>'<option value="'+v+'" '+(a.status===v?'selected':'')+'>'+v+'</option>').join('')+'</select></td><td><button class="btn '+(a.payment_status==='paid'?'secondary':'')+' small" data-paid="'+a.id+'">'+(a.payment_status==='paid'?'Payé au barbier':'Marquer payé')+'</button></td></tr>';}).join('');
-   area.innerHTML=barberCache.appointments.length?'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Client</th><th>Téléphone</th><th>Service</th><th>Barbier</th><th>Total</th><th>Barbier</th><th>Statut</th><th>Paiement</th></tr></thead><tbody>'+appointmentRows+'</tbody></table></div>':'<div class="empty">Aucun rendez-vous pour le moment.</div>';
-  area.querySelectorAll('[data-astatus]').forEach(el=>el.onchange=async()=>{const {error}=await sb.from('crm_barber_appointments').update({status:el.value}).eq('id',el.dataset.astatus);if(error)alert(error.message);else renderBarberPage()});
-  area.querySelectorAll('[data-paid]').forEach(el=>el.onclick=async()=>{const {error}=await sb.from('crm_barber_appointments').update({payment_status:'paid',paid_to_barber:true,payment_method:'cash'}).eq('id',el.dataset.paid);if(error)alert(error.message);else renderBarberPage()});
- }
-}
-async function openBarberForm(){
- const type=barberTab,tenant=await getBarberTenant();
- let fields='';
- if(type==='barbers')fields=`<div class="field"><label>Nom complet</label><input name="full_name" required></div><div class="field"><label>Téléphone</label><input name="phone"></div><div class="field"><label>Spécialité</label><input name="specialty" placeholder="Coupe, barbe…"></div>`;
- if(type==='services')fields=`<div class="field"><label>Nom du service</label><input name="name" required></div><div class="field"><label>Durée (minutes)</label><input name="duration_minutes" type="number" min="5" max="240" value="30" required></div><div class="field"><label>Prix client (DH)</label><input name="price" type="number" min="0" step=".01" required></div><div class="field"><label>Montant fixe du barbier (DH)</label><input name="barber_fixed_fee" type="number" min="0" step=".01" value="0" required></div><div class="field wide"><label>Description</label><textarea name="description"></textarea></div>`;
- if(type==='appointments')fields=`<div class="field"><label>Nom du client</label><input name="client_name" required></div><div class="field"><label>Téléphone</label><input name="client_phone" required></div><div class="field"><label>Barbier</label><select name="barber_id" required>${barberCache.barbers.filter(x=>x.is_active).map(x=>`<option value="${x.id}">${esc(x.full_name)}</option>`).join('')}</select></div><div class="field wide"><label>Services (maintenir Ctrl pour en choisir plusieurs)</label><select name="service_ids" multiple size="5" required>${barberCache.services.filter(x=>x.is_active).map(x=>`<option value="${x.id}">${esc(x.name)} · ${x.price} DH</option>`).join('')}</select></div><div class="field wide small muted">Le prix, la part du barbier et la durée seront additionnés automatiquement.</div><div class="field"><label>Date et heure</label><input name="starts_at" type="datetime-local" required></div><div class="field"><label>Notes</label><input name="notes"></div>`;
- document.getElementById('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><div class="modal-head"><h2>Ajouter ${type==='barbers'?'un barbier':type==='services'?'un service':'un rendez-vous'}</h2><button class="btn secondary" id="barberClose">✕</button></div><form id="barberForm"><div class="form-grid">${fields}</div><div id="barberFormMsg" class="notice hidden"></div><div class="actions"><button type="button" class="btn secondary" id="barberCancel">Annuler</button><button class="btn">Enregistrer</button></div></form></div></div>`;
- const close=()=>document.getElementById('modalRoot').innerHTML='';document.getElementById('barberClose').onclick=document.getElementById('barberCancel').onclick=close;
- document.getElementById('barberForm').onsubmit=async e=>{
-  e.preventDefault();const fd=new FormData(e.target),p=Object.fromEntries(fd.entries());p.tenant_id=tenant;
-  let table=type==='barbers'?'crm_barbers':type==='services'?'crm_barber_services':'crm_barber_appointments';
-  if(type==='services'){p.price=Number(p.price);p.barber_fixed_fee=Number(p.barber_fixed_fee);p.duration_minutes=Number(p.duration_minutes);if(p.barber_fixed_fee>p.price){alert('La part fixe du barbier ne peut pas dépasser le prix.');return}}
-  if(type==='appointments'){
-   const selectedIds=fd.getAll('service_ids'),selected=barberCache.services.filter(x=>selectedIds.includes(x.id));const barber=barberCache.barbers.find(x=>x.id===p.barber_id);
-   if(!selected.length||!barber){alert('Choisissez au moins un service et un barbier.');return}
-   const start=new Date(p.starts_at),duration=selected.reduce((n,x)=>n+Number(x.duration_minutes||0),0),end=new Date(start.getTime()+duration*60000);
-   const totalPrice=selected.reduce((n,x)=>n+Number(x.price||0),0),totalBarber=selected.reduce((n,x)=>n+Number(x.barber_fixed_fee||0),0);
-   const serviceNames=selected.map(x=>x.name).join(' + '),userNotes=p.notes||'';
-   p.service_id=selected[0].id;p.service_ids=selected.map(x=>x.id);p.starts_at=start.toISOString();p.ends_at=end.toISOString();p.price=totalPrice;p.barber_fixed_fee=totalBarber;p.notes='Services: '+serviceNames+(userNotes?'\\n'+userNotes:'');
-   const collision=barberCache.appointments.some(a=>a.barber_id===p.barber_id&&!['cancelled','no_show'].includes(a.status)&&new Date(a.starts_at)<end&&new Date(a.ends_at)>start);
-   if(collision){alert('Ce barbier a déjà un rendez-vous pendant cette période.');return}
-  }
-  const {error}=await sb.from(table).insert(p);if(error){const m=document.getElementById('barberFormMsg');msg(m,error.message,true);return}
-  close();await renderBarberPage();
- };
-}
 
 function esc(v){let x=String(v??'');return x.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;')}
 function statusPill(v){const good=['won','done','customer'];const warn=['in_progress','proposal','negotiation','prospect'];return `<span class="pill ${good.includes(v)?'good':warn.includes(v)?'warn':''}">${tr(v||'—')}</span>`}
