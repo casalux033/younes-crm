@@ -1,35 +1,31 @@
-# YOUNES CRM — version avec MS HOUSE BARBER
+# YOUNES CRM — socle de transition vers Digital Loyalty Card
 
-Interface CRM bilingue (Français / العربية), thème clair. Connexion Supabase par identifiant interne `username@younes-crm.internal`; le navigateur utilise uniquement la clé publishable.
+Interface CRM bilingue (Français / العربية), thème clair. Authentification Supabase avec clé publishable côté navigateur.
 
-## Modules de cette version
-- Dashboard et gestion existante : Contacts, Entreprises, Opportunités, Tâches, Notes.
-- Commandes HERMANO : synchronisation manuelle via l'Edge Function `crm-hermano-sync` et mise à jour des statuts.
-- MS HOUSE BARBER : gestion des barbiers, services, rendez-vous et paiement direct au barbier.
-- `booking.html` : formulaire public de demande de rendez-vous pour le site du salon.
+## Modules conservés dans cette branche
+- Dashboard
+- Contacts
+- Entreprises
+- Opportunités
+- Tâches
+- Notes
+- Gestion des sociétés (accès administrateur)
 
-## Configuration
-- Supabase project: `axmtmljpdwmpsclxzldt`
-- URL: `https://axmtmljpdwmpsclxzldt.supabase.co`
-- Le schéma MS HOUSE BARBER et les règles RLS ont été appliqués le 27 novembre 2026.
-- Tenant: `ms-house-barber`.
-- Aucun service-role ou secret de bridge n'est présent dans le frontend.
+## Modules retirés de l'interface dans cette branche
+- Commandes HERMANO et son écran de synchronisation
+- MS HOUSE BARBER et son interface de gestion
+- Page publique de réservation Barber et fichiers statiques associés
 
-## Déploiement
-1. Héberger `index.html` et `booking.html` sur un hébergement HTTPS statique.
-2. Le bouton `Page de réservation` ouvre `booking.html`.
-3. Pour publier sur GitHub Pages, placer les deux fichiers dans la racine du dépôt du CRM.
-4. Après le déploiement, ajouter les barbiers et les services depuis le menu `MS HOUSE BARBER`. Le formulaire public affichera les éléments actifs.
-5. Les demandes externes arrivent avec le statut `pending`; le salon doit confirmer le créneau. Une protection côté base refuse les chevauchements pour un même barbier.
+## Configuration actuelle
+- Projet Supabase CRM : `axmtmljpdwmpsclxzldt`
+- URL : `https://axmtmljpdwmpsclxzldt.supabase.co`
+- Le site HERMANO FOOD et son projet Supabase distinct ne font pas partie de cette branche et ne doivent pas être modifiés.
 
-## Rémunération
-Chaque service possède un prix client et un montant fixe pour le barbier. Le montant revenant au salon est calculé en base (`salon_share = price - barber_fixed_fee`). Le paiement est enregistré comme reçu directement par le barbier.
+## Important — nettoyage de la base non effectué
+Cette branche retire les interfaces et fichiers du dépôt uniquement. Les tables `crm_barber_*`, `crm_external_orders`, `crm_tenants`, les migrations et l'Edge Function `crm-hermano-sync` restent présentes dans Supabase jusqu'à réalisation et vérification d'une sauvegarde complète et d'un plan de migration réversible.
 
-## HERMANO
-La page `Commandes HERMANO` appelle `crm-hermano-sync`. Elle suppose que les Edge Functions et secrets configurés précédemment restent actifs. La synchronisation doit être testée avec une vraie session Admin.
+## Sécurité déjà appliquée au projet CRM
+Les privilèges `TRUNCATE` ont été retirés de `anon` et `authenticated` sur les tables du schéma `public`. Le rôle `service_role` et les privilèges du propriétaire restent inchangés.
 
-## À compléter / valider
-- OY ACCESSOIRES n'est pas encore branché dans l'interface.
-- Les nouveaux utilisateurs employés doivent être créés dans Supabase Auth avec les `app_metadata` et `crm_profiles.tenant_id` appropriés avant leur connexion.
-- Configurer les prix, commissions fixes, horaires et coordonnées réels du salon.
-- Vérifier le domaine public et le canal de confirmation (appel/WhatsApp) avant d'annoncer la réservation en ligne.
+## Prochaine étape
+Concevoir et tester le modèle multi-tenant Digital Loyalty Card (Super Admin, commerçants, employés, clients, cartes, points/tampons, récompenses et transactions) avant toute suppression de tables ou déploiement de cette branche.
