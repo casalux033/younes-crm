@@ -33,7 +33,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
    <button class="btn" style="width:100%;margin-top:10px" data-i18n="signIn">Se connecter</button>
    <div id="loginMsg" class="notice hidden"></div>
   </form>
-  <div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn secondary" id="loginLang">العربية / FR</button></div>
+  <div style="text-align:center;margin-top:12px"><button type="button" id="forgotPassword" style="border:0;background:transparent;color:#526174;text-decoration:underline;padding:6px">Mot de passe oublié ?</button></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn secondary" id="loginLang">العربية / FR</button></div>
  </div>
 </section>
 <div id="app" class="hidden">
@@ -89,6 +90,35 @@ const T={
  ar:{welcome:'مرحبا بك',loginSub:'سجّل الدخول إلى مساحة العمل ديالك',username:'اسم المستخدم',password:'كلمة المرور',signIn:'تسجيل الدخول',workspace:'مساحة العمل',dashboard:'الرئيسية',contacts:'جهات الاتصال',companies:'الشركات',societies:'تدبير الشركات',deals:'الصفقات',tasks:'المهام',notes:'الملاحظات',barber:'MS HOUSE BARBER',orders:'Commandes HERMANO',connectedAs:'متصل باسم',logout:'تسجيل الخروج',overview:'نظرة عامة',overviewSub:'ها ملخص النشاط ديالك.',totalContacts:'جهات الاتصال',totalCompanies:'الشركات',openDeals:'الصفقات المفتوحة',pendingTasks:'المهام المتبقية',recentContacts:'آخر جهات الاتصال',recentTasks:'المهام القادمة',add:'إضافة',search:'بحث...',name:'الاسم',email:'البريد الإلكتروني',phone:'الهاتف',company:'الشركة',status:'الحالة',title:'العنوان',amount:'المبلغ',stage:'المرحلة',priority:'الأولوية',due:'تاريخ الاستحقاق',actions:'الإجراءات',noData:'لا توجد بيانات حالياً.',save:'حفظ',cancel:'إلغاء',edit:'تعديل',delete:'حذف',confirmDelete:'واش متأكد بغيتي تحذف هاد العنصر؟',firstName:'الاسم الشخصي',lastName:'النسب',jobTitle:'الوظيفة',industry:'المجال',website:'الموقع الإلكتروني',address:'العنوان',city:'المدينة',country:'البلد',description:'الوصف',source:'المصدر',expectedClose:'تاريخ الإغلاق المتوقع',todo:'للقيام بها',inProgress:'قيد الإنجاز',done:'مكتملة',new:'جديدة',qualified:'مؤهلة',proposal:'عرض',negotiation:'تفاوض',won:'رابحة',lost:'خاسرة',low:'منخفضة',normal:'عادية',high:'مرتفعة',urgent:'مستعجلة',body:'المحتوى',selectContact:'جهة الاتصال',selectCompany:'الشركة المرتبطة',selectDeal:'الصفقة المرتبطة',loginError:'معلومات الدخول غير صحيحة أو الحساب غير نشط.',profileMissing:'ملف CRM غير موجود. تواصل مع المسؤول.',changeRequired:'خاصك تبدل كلمة المرور قبل المتابعة.',newPassword:'كلمة المرور الجديدة',repeatPassword:'تأكيد كلمة المرور',changePassword:'تغيير كلمة المرور',passwordMismatch:'كلمتا المرور غير متطابقتين.',passwordChanged:'تم تغيير كلمة المرور.',loading:'جاري التحميل...',failed:'وقع خطأ.',admin:'مسؤول',lead:'مهتم',prospect:'عميل محتمل',customer:'زبون',inactive:'غير نشط',noTitle:'بدون عنوان'}
 };
 const tr=k=>T[lang][k]||k;
+const ADMIN_EMAIL='tajiyounes69@gmail.com';
+document.getElementById('forgotPassword').onclick=async()=>{
+ const box=document.getElementById('loginMsg');
+ const entered=document.getElementById('username').value.trim().toLowerCase();
+ const email=entered.includes('@')?entered:ADMIN_EMAIL;
+ box.classList.add('hidden');
+ try{
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error)throw error;
+  msg(box,'Lien de réinitialisation envoyé à '+email+'. Vérifiez aussi les courriers indésirables.');
+ }catch(err){msg(box,err.message||'Impossible d’envoyer le lien. Réessayez plus tard.',true)}
+};
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY' && session){
+  document.getElementById('login').classList.remove('hidden');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('modalRoot').innerHTML=`<div class="modal-back"><div class="modal"><h2>Créer un nouveau mot de passe</h2><form id="recoveryForm"><div class="field"><label>Nouveau mot de passe (8 caractères minimum)</label><input id="recoveryPw" type="password" minlength="8" required></div><div class="field"><label>Confirmer le mot de passe</label><input id="recoveryPw2" type="password" minlength="8" required></div><div id="recoveryMsg" class="notice hidden"></div><div class="actions"><button class="btn">Enregistrer le nouveau mot de passe</button></div></form></div></div>`;
+  document.getElementById('recoveryForm').onsubmit=async e=>{
+   e.preventDefault();
+   const a=document.getElementById('recoveryPw').value,b=document.getElementById('recoveryPw2').value,box=document.getElementById('recoveryMsg');
+   if(a!==b){msg(box,'Les mots de passe ne correspondent pas.',true);return}
+   const {error}=await sb.auth.updateUser({password:a});
+   if(error){msg(box,error.message,true);return}
+   await sb.auth.signOut();
+   document.getElementById('modalRoot').innerHTML='';
+   msg(document.getElementById('loginMsg'),'Mot de passe modifié. Connectez-vous avec le nouveau mot de passe.');
+  };
+ }
+});
 const tables={
  contacts:{table:'crm_contacts',title:'contacts',fields:[['first_name','firstName'],['last_name','lastName'],['email','email','email'],['phone','phone'],['job_title','jobTitle'],['company_id','selectCompany','select','crm_companies'],['source','source'],['status','status','select', ['lead','prospect','customer','inactive']],['address','address'],['city','city'],['country','country'],['notes','body','textarea']]},
  companies:{table:'crm_companies',title:'companies',fields:[['name','name'],['industry','industry'],['website','website'],['phone','phone'],['email','email','email'],['address','address'],['city','city'],['country','country'],['description','description','textarea']]},
@@ -110,7 +140,7 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
  if(!u||!p)return;
  if(submit){submit.disabled=true;submit.textContent='Connexion...';}
  try{
-  const loginEmail=u.includes('@')?u:`${u}@younes-crm.internal`;
+  const loginEmail=u.includes('@')?u:(u==='admin'?ADMIN_EMAIL:`${u}@younes-crm.internal`);
   const {data,error}=await sb.auth.signInWithPassword({email:loginEmail,password:p});
   if(error)throw new Error('Connexion refusée : vérifiez l’identifiant et le mot de passe.');
   const {data:pr,error:pe}=await sb.from('crm_profiles').select('*').eq('id',data.user.id).maybeSingle();
