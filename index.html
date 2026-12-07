@@ -355,7 +355,7 @@ async function renderSocietiesPage(){
     </tr></thead>
     <tbody>
      ${data.map(x=>{
-      const url=/^https?:\/\//i.test(x.website||'')?x.website:null;
+      const url=x.website&&(x.website.startsWith('https://')||x.website.startsWith('http://'))?x.website:null;
       return `<tr>
        <td><b>${esc(x.name)}</b></td>
        <td>${esc(x.slug)}</td>
