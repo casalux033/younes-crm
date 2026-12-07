@@ -64,7 +64,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 window.__crmModuleReady=false;
 window.addEventListener('error',function(e){
  const box=document.getElementById('loginMsg');
- if(box){box.textContent='Erreur de chargement CRM : '+(e.message||'JavaScript');box.classList.remove('hidden');box.classList.add('error');}
+ if(box){box.textContent='Erreur de chargement CRM : '+(e.message||'JavaScript')+(e.filename?' · '+e.filename.split('/').pop():'')+(e.lineno?' · ligne '+e.lineno:'');box.classList.remove('hidden');box.classList.add('error');}
 });
 window.addEventListener('unhandledrejection',function(e){
  const box=document.getElementById('loginMsg');
@@ -298,7 +298,7 @@ async function openBarberForm(){
  };
 }
 
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function esc(v){let x=String(v??'');return x.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;')}
 function statusPill(v){const good=['won','done','customer'];const warn=['in_progress','proposal','negotiation','prospect'];return `<span class="pill ${good.includes(v)?'good':warn.includes(v)?'warn':''}">${tr(v||'—')}</span>`}
 function drawTable(key,rows){const cfg=tables[key],area=document.getElementById('tableArea');if(!rows.length){area.innerHTML=`<div class="empty">${tr('noData')}</div>`;return}
  const columns=key==='contacts'?[['first_name','firstName'],['last_name','lastName'],['email','email'],['phone','phone'],['status','status']]:key==='companies'?[['name','name'],['industry','industry'],['phone','phone'],['city','city']]:key==='deals'?[['title','title'],['amount','amount'],['stage','stage'],['expected_close_date','expectedClose']]:key==='tasks'?[['title','title'],['status','status'],['priority','priority'],['due_at','due']]:[['body','body'],['created_at','due']];
