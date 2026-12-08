@@ -170,3 +170,43 @@ Inspected the CRM Supabase project's catalogs, grants, RLS metadata and deployed
 6. Complete the remaining audit of Auth hooks/configuration, Realtime policies and any external bridge/webhook dependencies before finalizing the permissions migration.
 
 **Phase A status:** Core login, table RLS, Storage catalog/policies, public views, table grants, public function grants, security-definer trigger function and deployed Edge Function reviewed. No production changes made. No SQL migration has been applied or prepared for production.
+
+
+## 9. Phase A — Auth, Realtime and external integration audit (read-only)
+
+Reviewed the CRM database catalog, Realtime publication, current `main/index.html`, Supabase security checks and deployed function inventory on 2026-12-08. No production settings, policies, code, users, sessions or data were changed.
+
+### Auth
+
+- The current CRM front end uses Supabase Auth email/password sign-in, password reset email, and a client-side `onAuthStateChange` listener for recovery flow.
+- No non-internal database triggers were found on the `auth` schema tables. No database-side Auth trigger/hook was identified in the inspected catalog.
+- The current Auth setup still relies on the legacy username-to-email mapping described in Phase A. It is not an acceptable merchant signup/invitation model for the SaaS.
+- Supabase's Security Advisor reports **Leaked Password Protection Disabled**. This should be enabled in the Auth dashboard before public merchant/customer onboarding.
+- The available project/database inspection tools do not expose the complete Auth dashboard configuration (providers, email/OTP templates, redirect allow-list, rate limits, MFA enforcement, CAPTCHA/bot protection, or configured Custom Access Token Hooks). These settings remain **unverified** and must be checked in Supabase Dashboard before implementation. Absence of a database trigger does not prove that no dashboard-configured Auth hook exists.
+- No public customer signup, QR claim, phone OTP verification or loyalty-card flow was found in the reviewed CRM `main/index.html`. Those flows must be designed explicitly; do not reuse merchant login or grant customer accounts merchant permissions.
+
+### Realtime
+
+- The `supabase_realtime` publication exists, but it currently contains **zero published tables**.
+- The reviewed CRM front-end source contains no active `channel()`, `postgres_changes` or `subscribe()` usage. The application currently relies on ordinary requests/refreshes rather than database Realtime subscriptions.
+- No Realtime Broadcast/Presence application policies or custom Realtime triggers were identified in the inspected project objects.
+- For the loyalty SaaS, Realtime is optional, not a prerequisite. If later used for live point balances, cashier updates or merchant notifications, use private tenant-scoped channels and explicit authorization; do not publish all tenant tables indiscriminately.
+
+### External integrations and database automation
+
+- The only deployed Supabase Edge Function remains `crm-hermano-sync`. Its source calls a server-configured external HERMANO bridge URL using a server-side bridge secret, and uses the CRM project's service-role key server-side. The actual bridge URL/secret values were not retrieved.
+- No user-table Auth triggers or database webhook/HTTP trigger functions were found in the inspected non-internal trigger inventory.
+- The current CRM browser code invokes `crm-hermano-sync` for HERMANO order synchronization/status updates. The reviewed source did not show an active Stripe/payment gateway, WhatsApp API, SMS provider, or loyalty/customer API integration.
+- The GitHub code search did not return indexed results for additional webhook/bridge/payment integration terms; this is not proof that no external dependency exists. The repository source and deployed Edge Function inventory remain the primary evidence.
+- HERMANO bridge dependency must remain untouched until the CRM cleanup and integration retirement are separately approved. HERMANO FOOD's own website/project remain out of scope.
+
+### New security and readiness items
+
+1. Enable Supabase Leaked Password Protection.
+2. Manually verify Auth providers, email/phone OTP settings, redirect URLs, rate limits, CAPTCHA/bot protection, MFA policy and Custom Access Token Hook configuration in the Dashboard.
+3. Replace username alias login with a secure invitation and merchant onboarding flow before opening registration.
+4. Design customer phone verification and QR enrollment as a separate, rate-limited public flow with minimal privileges.
+5. Keep Realtime disabled for now unless a clear product requirement justifies it; when introduced, use private tenant-scoped authorization.
+6. Map and document the HERMANO bridge dependency before any removal; do not expose its environment secrets.
+
+**Phase A status:** The read-only audit now covers current front-end Auth usage, visible Auth database triggers, Auth security advisory, Realtime publication and client usage, database automation triggers, and the deployed external integration. Auth Dashboard settings and the external bridge's remote implementation remain unverified because they are not exposed by the inspected interfaces. No production changes were made, and no migration has been prepared or applied.
