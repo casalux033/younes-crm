@@ -118,3 +118,55 @@ Reviewed the current `main` branch `index.html` and CRM Supabase catalog/policie
 6. Inventory storage policies, views, grants, Edge Functions and any hidden/indirect data paths before finalizing the migration.
 
 **Phase A status:** Core login, browser queries, core-table RLS policies, tenant defaults, and relevant helper function inspected. Storage, views, grants, complete Edge Function internals, and public customer flows remain to be inventoried. No migration has been written or applied.
+
+
+## 8. Phase A — Storage, views, grants and Edge Functions audit (read-only)
+
+Inspected the CRM Supabase project's catalogs, grants, RLS metadata and deployed Edge Function on 2026-12-08. No settings, code, policies, grants, secrets or data were changed.
+
+### Storage
+
+- The `storage` schema exists, but the Storage bucket query returned **zero buckets**.
+- No policies were found on `storage.objects`.
+- Therefore no tenant file-upload model currently exists. Before adding merchant logos, customer assets or loyalty-card media, create a deliberate bucket/folder convention and tenant-scoped Storage RLS policies. Do not enable broad public upload.
+- This audit did not inspect or expose Vault secrets.
+
+### Views
+
+- No views or materialized views were found in the `public` schema.
+- The only catalog views encountered were system/extension objects outside the application schema. No public view-based RLS bypass was identified.
+
+### Table grants and RLS
+
+- All 17 current public application tables have RLS enabled. `FORCE ROW LEVEL SECURITY` is false on these tables; table-owner/service-role behavior must be considered separately from ordinary client access.
+- The `anon` database role still has table privileges on eight CRM tables: `crm_activity_log`, `crm_barber_appointments`, `crm_calendar_events`, `crm_document_items`, `crm_documents`, `crm_external_orders`, `crm_payments`, and `crm_products_services`. Several of these grants include INSERT/UPDATE/DELETE and are broader than the intended public surface.
+- For the seven listed tables other than the legacy booking table, the inspected RLS policies target `authenticated`, not `anon`; the grants alone therefore do not prove anonymous data access. Nevertheless, least-privilege cleanup should revoke unnecessary anon table privileges after verifying each public integration dependency.
+- The legacy `crm_barber_appointments` table has a separate public booking INSERT policy. Preserve this only if the old booking page still needs it; it should not be carried into the new loyalty platform.
+- The earlier `REVOKE TRUNCATE` migration remains separate: it removed TRUNCATE from `anon` and `authenticated`, but it did not remove the other broad table grants described above.
+- Function privileges inspected: `authenticated` has EXECUTE on `crm_current_tenant_id()`; no anon EXECUTE grant was returned for public-schema functions.
+
+### Security-definer trigger function
+
+- A legacy trigger function, `public.ms_house_validate_appointment()`, is marked `SECURITY DEFINER` and has a fixed `search_path` of `pg_catalog, public`.
+- It validates a hard-coded MS House tenant, checks barber/service availability, recomputes price and duration, and checks appointment overlap.
+- It is part of the legacy Barber booking path. Do not remove or modify it in this audit. Before any eventual cleanup, confirm the trigger dependency and the status of the booking page. For future functions, prefer a minimal trusted search path and fully schema-qualified object references.
+
+### Deployed Edge Function: `crm-hermano-sync`
+
+- One deployed function was found: `crm-hermano-sync`, ACTIVE, version 4, with `verify_jwt = true`.
+- It reads server-side environment secrets (`SUPABASE_SERVICE_ROLE_KEY`, bridge URL and bridge secret); no secret values were retrieved or written into this document.
+- It uses the service-role client to import/update HERMANO orders for a hard-coded HERMANO tenant. It checks custom JWT `app_metadata` claims for `crm_access`, role and/or the HERMANO tenant ID before allowing actions.
+- The function decodes JWT claims in its code; the deployed gateway setting `verify_jwt = true` is important because the gateway is expected to validate the token before the function receives it. Keep that setting enabled. Any future rewrite should also validate the user/claims explicitly server-side and avoid relying on a decoded token unless its signature has been verified.
+- The function has broad CORS (`Access-Control-Allow-Origin: *`). This is not by itself an authorization bypass, but should be narrowed to known application origins where practical.
+- Because the cleanup branch/PR has not been merged and the function is still deployed, HERMANO integration remains present in the CRM Supabase project. This audit intentionally did not disable or delete it, and did not touch HERMANO FOOD's separate project.
+
+### Prioritized follow-up before the loyalty SaaS migration
+
+1. Review and narrow unnecessary `anon` table grants, after identifying any required public booking or integration paths.
+2. Define and test the future Storage bucket and tenant-folder policy model before enabling uploads.
+3. Retire legacy Barber public booking policies/function only after confirming the separate booking page is no longer required and after a reviewed migration/recovery plan.
+4. Keep `crm-hermano-sync` isolated from the loyalty SaaS. Remove it only in a separately approved cleanup step after the CRM cleanup is merged and the integration dependency is confirmed obsolete.
+5. Keep service-role secrets server-side; never place them in the browser or repository.
+6. Complete the remaining audit of Auth hooks/configuration, Realtime policies and any external bridge/webhook dependencies before finalizing the permissions migration.
+
+**Phase A status:** Core login, table RLS, Storage catalog/policies, public views, table grants, public function grants, security-definer trigger function and deployed Edge Function reviewed. No production changes made. No SQL migration has been applied or prepared for production.
