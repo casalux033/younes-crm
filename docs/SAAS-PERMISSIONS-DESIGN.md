@@ -82,3 +82,39 @@ There is one platform Super Admin (the platform owner). Do not create a separate
 - No SQL migration has been applied or prepared for production.
 - No rows, users, tables, policies, functions, or Edge Functions were changed by this design work.
 - No backup is claimed to exist. Because the project is currently on the Free plan and the user chose to proceed without a backup, all next work must remain read-only or additive in a separate review branch until the user explicitly approves a production change.
+
+
+## 7. Phase A — current application and database access audit (read-only)
+
+Reviewed the current `main` branch `index.html` and CRM Supabase catalog/policies on 2026-12-08. No application or database changes were made.
+
+### Front-end findings
+
+- The browser uses the Supabase publishable key and Supabase JS v2.119.2. No service-role key was found in the reviewed login/core page excerpt.
+- Login authenticates by email/password, but the UI also maps the literal username `admin` to a hardcoded email and maps other usernames to a synthetic `@younes-crm.internal` address. This is legacy account-routing logic and should be replaced by an explicit invitation/account-creation flow before merchant onboarding.
+- After authentication, the client loads `crm_profiles` with `select('*')`, checks `is_active`, and uses `crm_profiles.role` for front-end navigation visibility. This is UI gating only; database authorization is separately based on JWT `app_metadata.crm_role`.
+- The UI exposes a first-login password-change flow that updates `must_change_password` from the browser. The own-profile UPDATE policy currently permits the user's own profile row, so profile-field restrictions need to be designed at the database permission level, not only in the UI.
+- Core CRM forms use `crm_contacts`, `crm_companies`, `crm_deals`, `crm_tasks`, and `crm_notes`. The standard form payload sets owner/creator IDs but does not explicitly set `tenant_id`; these tables currently have a database default of `crm_current_tenant_id()`. This default is currently tied to the JWT tenant claim and must be reconciled with the planned membership model.
+- The dashboard performs count and list queries directly against core tables. Those queries depend on RLS to prevent cross-tenant disclosure; they do not provide an independent tenant filter.
+- The current `main` branch still contains HERMANO orders and MS HOUSE BARBER UI/functions, including the `crm-hermano-sync` Edge Function invocation. The cleanup PR is not merged. These legacy modules are outside the loyalty SaaS authorization design and must not be mistaken for removed production code.
+
+### Database findings
+
+- All inspected `crm_*` tables have RLS policies, but the majority of tenant-data policies use the broad condition `app_metadata.crm_role = 'admin' OR tenant_id = crm_current_tenant_id()`. This is not suitable as-is once merchant administrators exist, because the old `admin` claim is a global bypass.
+- The `crm_profiles` policies allow own-row SELECT and UPDATE. Its UPDATE `WITH CHECK` restricts the row ID and tenant ID but does not restrict updates to sensitive columns such as `role`, `is_active`, or `must_change_password`.
+- `crm_profiles.role` currently accepts only `admin`, `manager`, `commercial`, and `user`; it does not represent the target Super Admin / Merchant Admin / Employee model.
+- `crm_current_tenant_id()` reads `app_metadata.crm_tenant_id`. Tenant defaults on most core tables call this function. `crm_external_orders.tenant_id` and `crm_profiles.tenant_id` have no default.
+- `crm_tenants` currently has a read policy for the old global admin or the current tenant; no browser-facing tenant create/update policy was identified in the policy inventory.
+- Public booking policies still exist for legacy Barber tables. They are not to be removed as part of this read-only permissions audit.
+- The CRM database has legacy integration and Barber objects still present. This audit does not delete or modify them.
+
+### Required design decisions before SQL is drafted
+
+1. Confirm the new membership relation as the source of truth for tenant roles, including whether one user may belong to multiple merchants.
+2. Define the single Super Admin identity and a safe, server-managed bootstrap/update process that cannot lock out the current owner.
+3. Define operation-level Employee permissions (read customers, award points, redeem rewards, etc.) rather than one broad employee role.
+4. Define the tenant-creation and merchant-invitation flow, including how initial tenant ownership is established.
+5. Decide how public customer QR enrollment and point requests are authenticated and rate-limited; these must not inherit merchant-admin permissions.
+6. Inventory storage policies, views, grants, Edge Functions and any hidden/indirect data paths before finalizing the migration.
+
+**Phase A status:** Core login, browser queries, core-table RLS policies, tenant defaults, and relevant helper function inspected. Storage, views, grants, complete Edge Function internals, and public customer flows remain to be inventoried. No migration has been written or applied.
